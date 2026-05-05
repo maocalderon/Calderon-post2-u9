@@ -1,0 +1,59 @@
+package com.universidad.seguridad.service;
+
+import com.universidad.seguridad.model.Usuario;
+import com.universidad.seguridad.repository.UsuarioRepository;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository repo;
+    private final PasswordEncoder encoder;
+
+    public UsuarioService(UsuarioRepository repo, PasswordEncoder encoder) {
+        this.repo = repo;
+        this.encoder = encoder;
+    }
+
+    @Transactional
+    public void registrar(Usuario usuario) {
+        if (repo.existsByEmail(usuario.getEmail())) {
+            throw new RuntimeException("El correo ya esta registrado");
+        }
+
+        usuario.setContrasenia(encoder.encode(usuario.getContrasenia()));
+        usuario.setRol("ROLE_USER");
+        repo.save(usuario);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<Usuario> listarTodos() {
+        return repo.findAll();
+    }
+
+    @PreAuthorize("hasRole('ADMIN') or #p0 == authentication.name")
+    public Optional<Usuario> buscarPorEmail(String email) {
+        return repo.findByEmail(email);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public void cambiarRol(Long id, String nuevoRol) {
+        Usuario usuario = repo.findById(id)
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        usuario.setRol(nuevoRol);
+    }
+
+    @PreAuthorize("#p0.email == authentication.name or hasRole('ADMIN')")
+    @Transactional
+    public void actualizarNombre(Usuario usuario) {
+        Usuario existente = repo.findById(usuario.getId())
+            .orElseThrow(() -> new RuntimeException("No encontrado"));
+        existente.setNombre(usuario.getNombre());
+    }
+}

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <title>Error 403</title>
+</head>
+<body>
+  <h1>Acceso denegado (403)</h1>
+  <p>El usuario <strong sec:authentication="name"></strong> no tiene permisos para este recurso.</p>
+  <a th:href="@{/dashboard}">Volver al dashboard</a>
+</body>
+</html>
