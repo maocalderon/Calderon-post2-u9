@@ -88,5 +88,5 @@ Se redirige automáticamente a una página 403
  Autor
 
 Mauricio Calderón
-Estudiante de Ingeniería de Sistemas
+
 Universidad de Santander (UDES) - Cúcuta
